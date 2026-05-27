@@ -116,4 +116,13 @@ All sounds are synthesized with multi-layer oscillators and filters:
 - [x] Smaller, faster particle explosions
 - [x] 12 high-quality synthesized sounds
 - [x] Precise polyrhythm timing
-- [x]
+- [x] BPM control (40-240)
+- [x] Volume control
+- [x] Play/pause
+- [x] Audio warmup to prevent clicks
+- [x] Save/Load patterns to JSON
+- [x] MIDI input support (triggers layers by note)
+- [x] MIDI output (sends notes to external devices)
+
+## Usage
+Open `index.html` in a modern browser. Click to start, then use the controls to create polyrhythmic patterns.
