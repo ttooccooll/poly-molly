@@ -59,6 +59,8 @@
 - BPM slider (40-240)
 - Volume slider (0-100%)
 - Swing slider (0-66%, affects offbeats only)
+- Save/Load buttons
+- MIDI status + channel selector
 
 **Rhythm Lane Controls**
 - Layer name with beat count
@@ -123,6 +125,8 @@ All sounds are synthesized with multi-layer oscillators and filters:
 - [x] Save/Load patterns to JSON
 - [x] MIDI input support (triggers layers by note)
 - [x] MIDI output (sends notes to external devices)
+- [x] MIDI channel selector (1-16)
+- [x] Styled scrollbar to match aesthetic
 
 ## Usage
 Open `index.html` in a modern browser. Click to start, then use the controls to create polyrhythmic patterns.
