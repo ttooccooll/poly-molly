@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BeatFlux - Polyrhythmic Drum Machine</title>
+    <title>Poly-Molly - Polyrhythmic Drum Machine</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -392,7 +392,7 @@
 <body>
     <div class="click-prompt" id="clickPrompt">
         <div class="intro-content">
-            <h1>BEATFLUX</h1>
+            <h1>POLY-MOLLY</h1>
             <div class="tagline">POLYPHASIC RHYTHM SYNTHESIS</div>
             <div class="instructions">
                 <span>◈</span> Click anywhere to enter <span>◈</span>
@@ -739,7 +739,7 @@ const masterGain = audioCtx.createGain();
             cowbell: (time) => {
                 const masterGain = audioCtx.createGain();
                 masterGain.gain.setValueAtTime(0, time);
-                masterGain.gain.linearRampToValueAtTime(masterVolume * 0.5, time + 0.002);
+                masterGain.gain.linearRampToValueAtTime(masterVolume * 0.35, time + 0.002);
                 masterGain.connect(audioCtx.destination);
                 
                 // Two detuned square waves for that classic sound
