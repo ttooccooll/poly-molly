@@ -11,6 +11,8 @@ A natively polyrhythmic synthesized drum machine with 6 independent rhythm layer
 - 12 high-quality synthesized sounds
 - Save/Load patterns to JSON files
 - MIDI input support - connect a MIDI controller and trigger layers by note number
+- MIDI output - send notes to external MIDI devices (drum machines, synths, etc.)
+- MIDI channel selector (1-16)
 
 ## Usage
 
