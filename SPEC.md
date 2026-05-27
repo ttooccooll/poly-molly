@@ -3,7 +3,7 @@
 ## Project Overview
 - **Project name**: BeatFlux
 - **Type**: Interactive Web Application (Single HTML file)
-- **Core functionality**: A natively polyrhythmic drum machine with 6 independent rhythmic layers, each with unique sounds, offbeat support, and mathematically perfect timing
+- **Core functionality**: A natively polyrhythmic drum machine with 6 independent rhythmic layers, each with unique sounds, offbeat support, and precise timing
 - **Target users**: Musicians, producers, and rhythm enthusiasts seeking complex polyrhythms
 
 ## UI/UX Specification

@@ -397,7 +397,7 @@
             <div class="instructions">
                 <span>◈</span> Click anywhere to enter <span>◈</span>
             </div>
-            <div class="credits">Mathematically perfect polyrhythms</div>
+            <div class="credits">Complex polyrhythms made accessible</div>
         </div>
     </div>
 
@@ -637,8 +637,21 @@ const masterGain = audioCtx.createGain();
             tom: (time) => {
                 const masterGain = audioCtx.createGain();
                 masterGain.gain.setValueAtTime(0, time);
-                masterGain.gain.linearRampToValueAtTime(masterVolume, time + 0.002);
+                masterGain.gain.linearRampToValueAtTime(masterVolume * 0.5, time + 0.002);
                 masterGain.connect(audioCtx.destination);
+                
+                // Sub body - the low thud
+                const subOsc = audioCtx.createOscillator();
+                const subGain = audioCtx.createGain();
+                subOsc.type = 'sine';
+                subOsc.frequency.setValueAtTime(90, time);
+                subOsc.frequency.exponentialRampToValueAtTime(50, time + 0.3);
+                subGain.gain.setValueAtTime(0.7, time);
+                subGain.gain.exponentialRampToValueAtTime(0.001, time + 0.35);
+                subOsc.connect(subGain);
+                subGain.connect(masterGain);
+                subOsc.start(time);
+                subOsc.stop(time + 0.35);
                 
                 // Deep body
                 const osc = audioCtx.createOscillator();
@@ -646,7 +659,7 @@ const masterGain = audioCtx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(160, time);
                 osc.frequency.exponentialRampToValueAtTime(65, time + 0.25);
-                gain.gain.setValueAtTime(1, time);
+                gain.gain.setValueAtTime(0.5, time);
                 gain.gain.exponentialRampToValueAtTime(0.001, time + 0.4);
                 osc.connect(gain);
                 gain.connect(masterGain);
@@ -659,12 +672,25 @@ const masterGain = audioCtx.createGain();
                 harmonic.type = 'triangle';
                 harmonic.frequency.setValueAtTime(380, time);
                 harmonic.frequency.exponentialRampToValueAtTime(140, time + 0.08);
-                harmGain.gain.setValueAtTime(0.35, time);
+                harmGain.gain.setValueAtTime(0.2, time);
                 harmGain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
                 harmonic.connect(harmGain);
                 harmGain.connect(masterGain);
                 harmonic.start(time);
                 harmonic.stop(time + 0.12);
+                
+                // Attack click
+                const click = audioCtx.createOscillator();
+                const clickGain = audioCtx.createGain();
+                click.type = 'square';
+                click.frequency.setValueAtTime(1200, time);
+                click.frequency.exponentialRampToValueAtTime(400, time + 0.015);
+                clickGain.gain.setValueAtTime(0.15, time);
+                clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.02);
+                click.connect(clickGain);
+                clickGain.connect(masterGain);
+                click.start(time);
+                click.stop(time + 0.02);
             },
             rim: (time) => {
                 const masterGain = audioCtx.createGain();
@@ -676,9 +702,9 @@ const masterGain = audioCtx.createGain();
                 const click = audioCtx.createOscillator();
                 const clickGain = audioCtx.createGain();
                 click.type = 'square';
-                click.frequency.setValueAtTime(2200, time);
-                click.frequency.exponentialRampToValueAtTime(600, time + 0.008);
-                clickGain.gain.setValueAtTime(0.7, time);
+                click.frequency.setValueAtTime(2400, time);
+                click.frequency.exponentialRampToValueAtTime(500, time + 0.008);
+                clickGain.gain.setValueAtTime(0.6, time);
                 clickGain.gain.exponentialRampToValueAtTime(0.001, time + 0.012);
                 click.connect(clickGain);
                 clickGain.connect(masterGain);
@@ -689,13 +715,26 @@ const masterGain = audioCtx.createGain();
                 const tone = audioCtx.createOscillator();
                 const toneGain = audioCtx.createGain();
                 tone.type = 'triangle';
-                tone.frequency.setValueAtTime(280, time);
-                toneGain.gain.setValueAtTime(0.5, time);
-                toneGain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+                tone.frequency.setValueAtTime(320, time);
+                toneGain.gain.setValueAtTime(0.4, time);
+                toneGain.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
                 tone.connect(toneGain);
                 toneGain.connect(masterGain);
                 tone.start(time);
-                tone.stop(time + 0.06);
+                tone.stop(time + 0.08);
+                
+                // High harmonic
+                const harmonic = audioCtx.createOscillator();
+                const harmGain = audioCtx.createGain();
+                harmonic.type = 'square';
+                harmonic.frequency.setValueAtTime(1800, time);
+                harmonic.frequency.exponentialRampToValueAtTime(900, time + 0.02);
+                harmGain.gain.setValueAtTime(0.15, time);
+                harmGain.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+                harmonic.connect(harmGain);
+                harmGain.connect(masterGain);
+                harmonic.start(time);
+                harmonic.stop(time + 0.03);
             },
             cowbell: (time) => {
                 const masterGain = audioCtx.createGain();
@@ -709,12 +748,12 @@ const masterGain = audioCtx.createGain();
                 osc1.type = 'square';
                 osc1.frequency.setValueAtTime(580, time);
                 osc1Gain.gain.setValueAtTime(0.5, time);
-                osc1Gain.gain.exponentialRampToValueAtTime(0.001, time + 0.3);
+                osc1Gain.gain.exponentialRampToValueAtTime(0.001, time + 0.35);
                 
                 const filter = audioCtx.createBiquadFilter();
                 filter.type = 'bandpass';
-                filter.frequency.value = 750;
-                filter.Q.value = 4;
+                filter.frequency.value = 800;
+                filter.Q.value = 5;
                 
                 osc1.connect(filter);
                 filter.connect(osc1Gain);
@@ -784,12 +823,25 @@ const masterGain = audioCtx.createGain();
                 const sub2Gain = audioCtx.createGain();
                 sub2.type = 'sine';
                 sub2.frequency.setValueAtTime(24, time);
-                sub2Gain.gain.setValueAtTime(0.6, time);
-                sub2Gain.gain.exponentialRampToValueAtTime(0.001, time + 0.7);
+                sub2Gain.gain.setValueAtTime(0.7, time);
+                sub2Gain.gain.exponentialRampToValueAtTime(0.001, time + 0.8);
                 sub2.connect(sub2Gain);
                 sub2Gain.connect(masterGain);
                 sub2.start(time);
-                sub2.stop(time + 0.7);
+                sub2.stop(time + 0.8);
+                
+                // Mid punch
+                const mid = audioCtx.createOscillator();
+                const midGain = audioCtx.createGain();
+                mid.type = 'triangle';
+                mid.frequency.setValueAtTime(120, time);
+                mid.frequency.exponentialRampToValueAtTime(60, time + 0.15);
+                midGain.gain.setValueAtTime(0.4, time);
+                midGain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
+                mid.connect(midGain);
+                midGain.connect(masterGain);
+                mid.start(time);
+                mid.stop(time + 0.2);
             },
             perc: (time) => {
                 const masterGain = audioCtx.createGain();
@@ -829,20 +881,34 @@ const masterGain = audioCtx.createGain();
                 masterGain.gain.linearRampToValueAtTime(masterVolume * 0.5, time + 0.002);
                 masterGain.connect(audioCtx.destination);
                 
-                // Pitch-bending blip
+                // Main pitch-bending blip
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = 'sine';
                 osc.frequency.setValueAtTime(1400, time);
                 osc.frequency.linearRampToValueAtTime(700, time + 0.04);
                 osc.frequency.linearRampToValueAtTime(1600, time + 0.08);
-                gain.gain.setValueAtTime(0.35, time);
-                gain.gain.setValueAtTime(0.35, time + 0.06);
+                gain.gain.setValueAtTime(0.3, time);
+                gain.gain.setValueAtTime(0.3, time + 0.06);
                 gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
                 osc.connect(gain);
                 gain.connect(masterGain);
                 osc.start(time);
                 osc.stop(time + 0.12);
+                
+                // Harmonic overtone
+                const harmonic = audioCtx.createOscillator();
+                const harmGain = audioCtx.createGain();
+                harmonic.type = 'triangle';
+                harmonic.frequency.setValueAtTime(2100, time);
+                harmonic.frequency.linearRampToValueAtTime(1100, time + 0.04);
+                harmonic.frequency.linearRampToValueAtTime(2400, time + 0.08);
+                harmGain.gain.setValueAtTime(0.15, time);
+                harmGain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+                harmonic.connect(harmGain);
+                harmGain.connect(masterGain);
+                harmonic.start(time);
+                harmonic.stop(time + 0.1);
             },
             zap: (time) => {
                 const masterGain = audioCtx.createGain();
@@ -850,25 +916,39 @@ const masterGain = audioCtx.createGain();
                 masterGain.gain.linearRampToValueAtTime(masterVolume, time + 0.002);
                 masterGain.connect(audioCtx.destination);
                 
-                // Sweeping zap
+                // Main sweeping sawtooth
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(2800, time);
-                osc.frequency.exponentialRampToValueAtTime(120, time + 0.1);
-                gain.gain.setValueAtTime(0.25, time);
-                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+                osc.frequency.setValueAtTime(3200, time);
+                osc.frequency.exponentialRampToValueAtTime(100, time + 0.12);
+                gain.gain.setValueAtTime(0.2, time);
+                gain.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
                 
                 const filter = audioCtx.createBiquadFilter();
                 filter.type = 'lowpass';
-                filter.frequency.setValueAtTime(4000, time);
-                filter.frequency.exponentialRampToValueAtTime(180, time + 0.1);
+                filter.frequency.setValueAtTime(5000, time);
+                filter.frequency.exponentialRampToValueAtTime(150, time + 0.12);
+                filter.Q.value = 3;
                 
                 osc.connect(filter);
                 filter.connect(gain);
                 gain.connect(masterGain);
                 osc.start(time);
-                osc.stop(time + 0.1);
+                osc.stop(time + 0.12);
+                
+                // Sub bass layer
+                const sub = audioCtx.createOscillator();
+                const subGain = audioCtx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(80, time);
+                sub.frequency.exponentialRampToValueAtTime(40, time + 0.08);
+                subGain.gain.setValueAtTime(0.25, time);
+                subGain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+                sub.connect(subGain);
+                subGain.connect(masterGain);
+                sub.start(time);
+                sub.stop(time + 0.1);
             }
         };
 
