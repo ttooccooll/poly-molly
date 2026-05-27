@@ -168,6 +168,44 @@
             text-align: center;
         }
 
+        .save-load-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .sl-btn {
+            padding: 8px 12px;
+            font-size: 0.7rem;
+            font-family: 'JetBrains Mono', monospace;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            background: var(--grid);
+            color: rgba(224,224,224,0.8);
+            border: 1px solid var(--ring-1);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sl-btn:hover {
+            background: var(--ring-1);
+            color: white;
+        }
+
+        .midi-status {
+            font-size: 0.65rem;
+            color: rgba(224,224,224,0.5);
+            padding: 4px 8px;
+            background: var(--grid);
+            border-radius: 4px;
+            letter-spacing: 1px;
+        }
+
+        .midi-status.connected {
+            color: var(--secondary);
+            border: 1px solid var(--secondary);
+        }
+
         input[type="range"] {
             -webkit-appearance: none;
             appearance: none;
@@ -429,6 +467,18 @@
                 <label class="param-label">Swing</label>
                 <input type="range" id="swingSlider" min="0" max="66" value="0">
                 <span class="param-value" id="swingValue">0%</span>
+            </div>
+            <div class="param-group">
+                <label class="param-label">Save/Load</label>
+                <div class="save-load-btns">
+                    <button id="saveBtn" class="sl-btn">Save</button>
+                    <button id="loadBtn" class="sl-btn">Load</button>
+                    <input type="file" id="loadFile" accept=".json" style="display:none">
+                </div>
+            </div>
+            <div class="param-group">
+                <label class="param-label">MIDI</label>
+                <div class="midi-status" id="midiStatus">No device</div>
             </div>
         </div>
     </div>
@@ -1379,6 +1429,144 @@ const masterGain = audioCtx.createGain();
             
             audioCtx.resume();
         };
+
+        // Save/Load functionality
+        document.getElementById('saveBtn').onclick = function() {
+            const data = {
+                bpm: bpm,
+                swing: swing,
+                volume: Math.round(masterVolume * 100),
+                rhythms: rhythms.map(r => ({
+                    beats: r.beats,
+                    name: r.name,
+                    sound: r.sound,
+                    offSound: r.offSound,
+                    pattern: r.pattern.slice(),
+                    muted: r.muted
+                }))
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'poly-molly-pattern.json';
+            a.click();
+            URL.revokeObjectURL(url);
+        };
+
+        document.getElementById('loadBtn').onclick = function() {
+            document.getElementById('loadFile').click();
+        };
+
+        document.getElementById('loadFile').onchange = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.bpm) {
+                        bpm = data.bpm;
+                        document.getElementById('bpmSlider').value = bpm;
+                        document.getElementById('bpmValue').textContent = bpm;
+                    }
+                    if (data.swing !== undefined) {
+                        swing = data.swing;
+                        document.getElementById('swingSlider').value = swing;
+                        document.getElementById('swingValue').textContent = swing + '%';
+                    }
+                    if (data.volume) {
+                        masterVolume = data.volume / 100;
+                        document.getElementById('volumeSlider').value = data.volume;
+                        document.getElementById('volumeValue').textContent = data.volume + '%';
+                    }
+                    if (data.rhythms && data.rhythms.length === rhythms.length) {
+                        data.rhythms.forEach((r, i) => {
+                            rhythms[i].sound = r.sound;
+                            rhythms[i].offSound = r.offSound;
+                            rhythms[i].pattern = r.pattern.slice();
+                            rhythms[i].muted = r.muted;
+                        });
+                        createLanes();
+                        draw();
+                    }
+                } catch (err) {
+                    console.error('Failed to load pattern:', err);
+                }
+            };
+            reader.readAsText(file);
+            this.value = '';
+        };
+
+        // MIDI support
+        let midiAccess = null;
+        let activeMidiInputs = [];
+
+        async function initMIDI() {
+            if (!navigator.requestMIDIAccess) {
+                document.getElementById('midiStatus').textContent = 'Not supported';
+                return;
+            }
+            try {
+                midiAccess = await navigator.requestMIDIAccess();
+                updateMIDIStatus();
+                midiAccess.onstatechange = updateMIDIStatus;
+            } catch (err) {
+                document.getElementById('midiStatus').textContent = 'Blocked';
+            }
+        }
+
+        function updateMIDIStatus() {
+            activeMidiInputs = [];
+            if (!midiAccess) return;
+            
+            const inputs = midiAccess.inputs.values();
+            for (let input of inputs) {
+                activeMidiInputs.push(input);
+                input.onmidimessage = handleMIDIMessage;
+            }
+            
+            if (activeMidiInputs.length > 0) {
+                document.getElementById('midiStatus').textContent = activeMidiInputs.length + ' device(s)';
+                document.getElementById('midiStatus').classList.add('connected');
+            } else {
+                document.getElementById('midiStatus').textContent = 'No device';
+                document.getElementById('midiStatus').classList.remove('connected');
+            }
+        }
+
+        function handleMIDIMessage(event) {
+            const [status, note, velocity] = event.data;
+            const channel = status & 0x0F;
+            const messageType = status & 0xF0;
+            
+            if (messageType === 0x90 && velocity > 0) {
+                // Note on - trigger layer based on note number
+                const layerIndex = note % rhythms.length;
+                if (!rhythms[layerIndex].muted) {
+                    // Trigger the current beat's sound
+                    const currentBeat = Math.floor(((audioCtx.currentTime - startTime) * bpm / 60) % rhythms[layerIndex].beats);
+                    const state = rhythms[layerIndex].pattern[currentBeat];
+                    
+                    if (state === 1 || state === 3) {
+                        playSound(rhythms[layerIndex].sound, audioCtx.currentTime);
+                    }
+                    if (state === 2 || state === 3) {
+                        playSound(rhythms[layerIndex].offSound, audioCtx.currentTime);
+                    }
+                    
+                    // Visual feedback
+                    triggerGlow(layerIndex, currentBeat, false);
+                    spawnParticles(layerIndex, currentBeat, false);
+                }
+            }
+        }
+
+        initMIDI();
+
+        function playSound(soundName, time) {
+            sounds[soundName]?.(time);
+        }
 
         createLanes();
         draw();
